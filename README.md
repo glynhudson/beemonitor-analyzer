@@ -96,31 +96,41 @@ Enable the required Apache modules:
 sudo a2enmod proxy proxy_http headers deflate
 ```
 
-**Option A — Dedicated subdomain (recommended, e.g. `analytics.beemonitor.org`):**
+**Option A — Dedicated subdomain `https://beemonitor.openenergymonitor.org` (Recommended):**
+
+Using a dedicated subdomain keeps BeeMonitor completely isolated from `openenergymonitor.org`'s rewrite rules, CSP headers, and logs, and makes future migration a single DNS change.
+
+1. Add a DNS `A` (and `AAAA` if applicable) record for `beemonitor.openenergymonitor.org` pointing to your server.
+2. Install the VirtualHost and provision HTTPS:
 
 ```bash
-sudo cp /opt/beemonitor-analyzer/deploy/apache-subdomain.conf /etc/apache2/sites-available/beemonitor.conf
-# Edit ServerName if using a different hostname
-sudo nano /etc/apache2/sites-available/beemonitor.conf
+sudo cp /opt/beemonitor-analyzer/deploy/apache-subdomain.conf \
+  /etc/apache2/sites-available/beemonitor.openenergymonitor.org.conf
 
-sudo a2ensite beemonitor.conf
+sudo a2ensite beemonitor.openenergymonitor.org.conf
 sudo apache2ctl configtest && sudo systemctl reload apache2
 
-# Provision free HTTPS certificate
-sudo certbot --apache -d analytics.beemonitor.org
+# Provision free HTTPS certificate (automatically creates the :443 vhost & HTTP->HTTPS redirect)
+sudo certbot --apache -d beemonitor.openenergymonitor.org
 ```
 
-**Option B — Mount at a subpath on an existing VirtualHost (e.g. `/beemonitor/`):**
+**Option B — Subpath `https://openenergymonitor.org/beemonitor/`:**
 
-Include the snippet in [deploy/apache-subpath.conf](deploy/apache-subpath.conf) inside your existing SSL `<VirtualHost *:443>` block, then run `sudo apache2ctl configtest && sudo systemctl reload apache2`. All frontend URLs are relative (`./styles.css`, `./api/live`, `./data/...`), so subpath mounting works out of the box.
+If you prefer not to add a DNS record or new certificate, paste [deploy/apache-subpath.conf](deploy/apache-subpath.conf) into your existing `openenergymonitor.org` `<VirtualHost *:443>` config (before any catch-all `RewriteRule` directives), then run:
+
+```bash
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+All frontend URLs are relative (`./styles.css`, `./api/live`, `./data/...`), so subpath mounting works cleanly.
 
 ### 5. Embed in `beemonitor.org` WordPress
 
-The Apache config already includes a `Content-Security-Policy: frame-ancestors` header permitting `https://beemonitor.org`. You can either link directly to `https://analytics.beemonitor.org/` in your WordPress menu or embed it in any WordPress page via a **Custom HTML** block:
+The Apache config already includes a `Content-Security-Policy: frame-ancestors` header permitting `https://beemonitor.org`. You can either link directly to `https://beemonitor.openenergymonitor.org/` in your WordPress menu or embed it in any WordPress page via a **Custom HTML** block:
 
 ```html
 <iframe
-  src="https://analytics.beemonitor.org/"
+  src="https://beemonitor.openenergymonitor.org/"
   style="width: 100%; height: 1450px; border: 0; border-radius: 12px;"
   loading="lazy"
   title="BeeMonitor 15-Year Hive Analytics">
