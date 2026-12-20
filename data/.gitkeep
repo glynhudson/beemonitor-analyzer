@@ -1,0 +1,2 @@
+# Generated JSON telemetry datasets live in this directory.
+# Run ./scripts/refresh_all.sh after configuring .env to populate them.

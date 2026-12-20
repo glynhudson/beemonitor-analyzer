@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh BeeMonitor Observatory EmonCMS datasets
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/beemonitor-analyzer
+EnvironmentFile=/opt/beemonitor-analyzer/.env
+ExecStart=/opt/beemonitor-analyzer/scripts/refresh_all.sh
+Nice=10
+IOSchedulingClass=best-effort

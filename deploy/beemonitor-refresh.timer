@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily auto-refresh of BeeMonitor Observatory datasets
+
+[Timer]
+# Runs daily at 03:15 UTC (change to e.g. OnCalendar=*-*-* 00/6:15:00 for every 6 hours)
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target

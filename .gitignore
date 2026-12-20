@@ -1,0 +1,14 @@
+# Local secrets & environment (NEVER commit .env!)
+.env
+.env.*
+!.env.example
+
+# Generated telemetry cache (rebuilt on server via scripts/refresh_all.sh)
+data/*.json
+data/*.tmp
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
